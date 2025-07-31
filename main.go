@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math/rand"
+)
 
 // Define states
 type Health float32
@@ -17,23 +20,20 @@ type Animal struct {
 	healthStatus HealthStatus
 }
 
-func (b Animal) getHealth() Health {
-	return b.health
-}
+// func (b Animal) getHealth() Animal {
+// 	return b
+// }
 
 type Monkey struct {
 	animal Animal
 }
 
-// Context struct
-// type Monkey struct {
-// 	health       Health
-// 	healthStatus HealthStatus
-// }
-
-func (monkey *Monkey) DecreaseHealth() {
+func (monkey *Monkey) DecreaseHealth(percentage int) {
 	if monkey.animal.healthStatus == Alive {
-		monkey.animal.health = monkey.animal.health - 1.0
+		val := float32(monkey.animal.health) * float32(percentage) / float32(100.0)
+		val2 := float32(monkey.animal.health) - val
+		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
+		monkey.animal.health = Health(val2)
 		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
 	} else {
 		fmt.Println("Animal is already dead")
@@ -47,11 +47,17 @@ func (monkey *Monkey) DecreaseHealth() {
 
 }
 
+func reduceHealth() int {
+	const max = 20
+	const min = 0
+	return rand.Intn(max-min) - min
+}
+
 func main() {
 	monkey := Monkey{Animal{health: 3.0, healthStatus: Alive}}
-
-	monkey.DecreaseHealth()
-	monkey.DecreaseHealth()
-	monkey.DecreaseHealth()
-	monkey.DecreaseHealth()
+	decrease := reduceHealth()
+	monkey.DecreaseHealth(decrease)
+	monkey.DecreaseHealth(decrease)
+	monkey.DecreaseHealth(decrease)
+	monkey.DecreaseHealth(decrease)
 }
