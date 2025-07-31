@@ -15,6 +15,9 @@ const (
 	Dead
 )
 
+const InitialHealth = 100.0
+const InitialHealthStatus = Alive
+
 type Animal struct {
 	health       Health
 	healthStatus HealthStatus
@@ -58,7 +61,7 @@ func reduceHealth() int {
 }
 
 func main() {
-	monkey := Monkey{Animal{health: 3.0, healthStatus: Alive}}
+	monkey := Monkey{Animal{health: InitialHealth, healthStatus: InitialHealthStatus}}
 	decrease := reduceHealth()
 	monkey.DecreaseHealth(decrease)
 	monkey.DecreaseHealth(decrease)
