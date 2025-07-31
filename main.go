@@ -12,6 +12,10 @@ const (
 	Dead
 )
 
+type Animal struct {
+	health Health
+}
+
 // Context struct
 type Monkey struct {
 	health       Health
