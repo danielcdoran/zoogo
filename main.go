@@ -3,44 +3,42 @@ package main
 import "fmt"
 
 // Define states
-type FanSpeed int
+type Health float32
+
+type HealthStatus int
 
 const (
-	Off FanSpeed = iota
-	Low
-	Medium
-	High
+	Alive HealthStatus = iota
+	Dead
 )
 
 // Context struct
-type FanController struct {
-	speed FanSpeed
+type Monkey struct {
+	health       Health
+	healthStatus HealthStatus
 }
 
-func (fc *FanController) IncreaseSpeed() {
-	if fc.speed < High {
-		fc.speed++
-		fmt.Printf("Fan speed increased to %v.\n", fc.speed)
+func (fc *Monkey) DecreaseHealth() {
+	if fc.healthStatus == Alive {
+		fc.health = fc.health - 1.0
+		fmt.Printf("Fan health decreased to %v.\n", fc.health)
 	} else {
-		fmt.Println("Fan is already at maximum speed.")
+		fmt.Println("Animal is already dead")
+		return
 	}
-}
+	// Might have died in the transition
+	if fc.health <= 0.0 {
+		fc.healthStatus = Dead
+		fmt.Println("Animal has died")
+	}
 
-func (fc *FanController) DecreaseSpeed() {
-	if fc.speed > Off {
-		fc.speed--
-		fmt.Printf("Fan speed decreased to %v.\n", fc.speed)
-	} else {
-		fmt.Println("Fan is already off.")
-	}
 }
 
 func main() {
-	fan := FanController{speed: Off}
+	fan := Monkey{health: 3.0}
 
-	fan.IncreaseSpeed()
-	fan.IncreaseSpeed()
-	fan.DecreaseSpeed()
-	fan.DecreaseSpeed()
-	fan.DecreaseSpeed()
+	fan.DecreaseHealth()
+	fan.DecreaseHealth()
+	fan.DecreaseHealth()
+	fan.DecreaseHealth()
 }
