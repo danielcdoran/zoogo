@@ -19,13 +19,14 @@ func TestDecreaseHealth(t *testing.T) {
 	}
 }
 
-// func TestDecreaseHealthAndChangeToDeath(t *testing.T) {
-// 	percentage := 20
-// 	actual := Monkey{Animal{health: 38.0, healthStatus: Alive}}
-// 	actual.DecreaseHealth(percentage)
-// 	actual.DecreaseHealth(percentage)
-// 	expected := HealthStatus.Dead
-// 	if actual.animal.healthStatus != expected {
-// 		t.Errorf("expected and actual are different")
-// 	}
-// }
+func TestDecreaseHealthAndChangeToDeath(t *testing.T) {
+	percentage := 20
+	actual := Monkey{Animal{health: 38.0, healthStatus: Alive}}
+	actual.DecreaseHealth(percentage)
+	actual.DecreaseHealth(percentage)
+	var expected HealthStatus
+	expected = Dead
+	if actual.animal.healthStatus != expected {
+		t.Errorf("expected and actual are different")
+	}
+}
