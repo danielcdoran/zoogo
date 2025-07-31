@@ -20,10 +20,6 @@ type Animal struct {
 	healthStatus HealthStatus
 }
 
-// func (b Animal) getHealth() Animal {
-// 	return b
-// }
-
 type Monkey struct {
 	animal Animal
 }
@@ -40,11 +36,19 @@ func (monkey *Monkey) DecreaseHealth(percentage int) {
 		return
 	}
 	// Might have died in the transition
-	if monkey.animal.health <= 0.0 {
+	if monkey.animal.health <= monkey.getDeadLimit() {
 		monkey.animal.healthStatus = Dead
 		fmt.Println("Animal has died")
 	}
+}
 
+// if monkey.animal.health <= 0.0 {
+// 	monkey.animal.healthStatus = Dead
+// 	fmt.Println("Animal has died")
+// }
+
+func (monkey *Monkey) getDeadLimit() Health {
+	return Health(30.0)
 }
 
 func reduceHealth() int {
