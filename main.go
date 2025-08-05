@@ -86,11 +86,6 @@ func feedIncreasePercentage() float32 {
 	return rand.Float32()*(maxFeedIncrease-minFeedIncrease) + minFeedIncrease
 }
 
-// func (monkey *Monkey) increaseHealth(increaseHealth moreHealth) {
-// 	increasePercent := monkey.animal.health * increaseHealth
-// 	monkey.animal.health += increasePercent
-// }
-
 type increaseHealthType func() float32
 
 // I thought this needed a parameter to hve a different random value each time but it doesnt
@@ -104,11 +99,6 @@ func singleFeedValue() increaseHealthType {
 		}
 		return a
 	}
-}
-
-func health2(f increaseHealthType) float32 {
-	fmt.Println("This health - ", f())
-	return f()
 }
 
 func main() {
