@@ -102,9 +102,9 @@ func singleFeedValue(i int) func() float32 {
 
 	return func() float32 {
 		if allowChanges {
-			a = a + 15.0
-			allowChanges = a < 25.0
-			// allowChanges = false
+			// a = a + 15.0 this was just to make sure I  could see a change
+			// allowChanges = a < 25.0
+			allowChanges = false
 		}
 		fmt.Println("in func status %t %.2f", allowChanges, a)
 		return a
@@ -124,8 +124,8 @@ func main() {
 	// var val float32
 	// val = val + monkeyIncrease()
 
-	fmt.Printf("random %.2f/n", feedIncreasePercentage())
-	fmt.Printf("random %.2f/n", feedIncreasePercentage())
+	// fmt.Printf("random %.2f/n", feedIncreasePercentage())
+	// fmt.Printf("random %.2f/n", feedIncreasePercentage())
 	fmt.Println(monkeyIncrease())
 	fmt.Println(monkeyIncrease())
 
