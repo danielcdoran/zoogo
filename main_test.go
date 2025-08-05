@@ -40,12 +40,36 @@ func TestHealthPercentageIncrease(t *testing.T) {
 	}
 }
 
-func TestRandomDifferent(t *testing.T) {
+func Test2CallsToRandomFeedAreSame(t *testing.T) {
 
-	expected := health2(singleFeedValue())
-	actual := health2(singleFeedValue())
+	monkeyIncrease := singleFeedValue()
+	expected := monkeyIncrease()
+	actual := monkeyIncrease()
 
-	if float32(actual) == float32(expected) {
+	if actual != expected {
+		t.Errorf("actual is %f expected %f", actual, expected)
+	}
+}
+
+func Test2CallsToDifferentRandomFeedAreDifferent(t *testing.T) {
+
+	monkeyIncrease1 := singleFeedValue()
+	monkeyIncrease2 := singleFeedValue()
+	expected := monkeyIncrease1()
+	actual := monkeyIncrease2()
+
+	if actual == expected {
+		t.Errorf("actual is %f expected %f", actual, expected)
+	}
+}
+func Test2CallsToSameRandomFeedAreDifferent(t *testing.T) {
+
+	monkeyIncrease1 := singleFeedValue()
+	monkeyIncrease2 := singleFeedValue()
+	expected := monkeyIncrease1()
+	actual := monkeyIncrease2()
+
+	if actual == expected {
 		t.Errorf("actual is %f expected %f", actual, expected)
 	}
 }

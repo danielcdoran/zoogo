@@ -95,18 +95,15 @@ func feedIncreasePercentage() float32 {
 
 type increaseHealthType func() float32
 
-// Has a parameter (not used) so that each call is  a different type and so generates a different random number
-func singleFeedValue(i int) func() float32 {
+// I thought this needed a parameter to hve a different random value each time but it doesnt
+func singleFeedValue() increaseHealthType {
 	allowChanges := true
 	a := feedIncreasePercentage()
 
 	return func() float32 {
 		if allowChanges {
-			// a = a + 15.0 this was just to make sure I  could see a change
-			// allowChanges = a < 25.0
 			allowChanges = false
 		}
-		fmt.Println("in func status %t %.2f", allowChanges, a)
 		return a
 	}
 }
@@ -117,7 +114,7 @@ func health2(f increaseHealthType) float32 {
 }
 
 func main() {
-	monkeyIncrease := singleFeedValue(1)
+	monkeyIncrease := singleFeedValue()
 
 	// monkey := Monkey{animal: Animal{health: InitialHealth, healthStatus: InitialHealthStatus}}
 	// monkey.animal.health = monkey.animal.health + monkeyIncrease
@@ -129,7 +126,7 @@ func main() {
 	fmt.Println(monkeyIncrease())
 	fmt.Println(monkeyIncrease())
 
-	monkeyIncrease2 := singleFeedValue(2)
+	monkeyIncrease2 := singleFeedValue()
 	// val = val + monkeyIncrease2()
 	fmt.Println(monkeyIncrease2())
 	fmt.Println(monkeyIncrease2())
