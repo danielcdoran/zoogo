@@ -13,10 +13,14 @@ func TestRandomHealthPercentage(t *testing.T) {
 
 func TestDecreaseHealth(t *testing.T) {
 	percentage := 20
-	actual := Monkey{animal: Animal{health: 100.0, healthStatus: Alive}}
+	// actual := Monkey{animal: Animal{health: 100.0, healthStatus: Alive}}
+	actual := NewMonkey()
 	actual.DecreaseHealth(percentage)
-	expected := Monkey{animal: Animal{health: 80.0, healthStatus: Alive}}
-	if actual != expected {
+	// expected := Monkey{animal: Animal{health: 80.0, healthStatus: Alive}}
+	expected := NewMonkeySet(80.0)
+	expected.animal.health = Health(80.0)
+
+	if !nearlyEqual(float64(actual.animal.health), float64(expected.animal.health), 0.001) {
 		t.Errorf("expected and actual are different")
 	}
 }
@@ -75,7 +79,7 @@ func Test2CallsToSameRandomFeedAreDifferent(t *testing.T) {
 }
 
 func TestIncreeaseHealth(t *testing.T) {
-	percentageIncrease := float32(20.0)
+	percentageIncrease := float64(20.0)
 	actual := Monkey{animal: Animal{health: 50.0, healthStatus: Alive}}
 	actual.IncreaseHealth(percentageIncrease)
 	expected := Monkey{animal: Animal{health: 60.0, healthStatus: Alive}}
@@ -85,7 +89,7 @@ func TestIncreeaseHealth(t *testing.T) {
 }
 
 func TestAfterIncreaseMaxHealthIs100Increase(t *testing.T) {
-	percentageIncrease := float32(50.0)
+	percentageIncrease := float64(50.0)
 	actual := Monkey{animal: Animal{health: 580.0, healthStatus: Alive}}
 	actual.IncreaseHealth(percentageIncrease)
 	expected := Monkey{animal: Animal{health: 100.0, healthStatus: Alive}}

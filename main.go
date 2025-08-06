@@ -2,11 +2,12 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"math/rand"
 )
 
 // Define states
-type Health float32
+type Health float64
 
 type HealthStatus int
 
@@ -25,17 +26,63 @@ type Animal struct {
 	health       Health
 	healthStatus HealthStatus
 }
-type increaseHealth func() float32
+
+func NewAnimal() *Animal {
+	animal := new(Animal)
+	animal.health = 100.0
+	animal.healthStatus = Alive
+	return animal
+}
+
+func NewAnimalSet(initial Health) *Animal {
+	animal := new(Animal)
+	animal.health = initial
+	animal.healthStatus = Alive
+	return animal
+}
+
+type increaseHealth func() float64
 
 type Monkey struct {
 	animal Animal
-	// addHealth increaseHealth
+	// fn     func(*int)
 }
 
+//	from https://stackoverflow.com/questions/47969385/go-float-comparison
+//
+// ABS does not have float32 value
+func nearlyEqual(a, b, epsilon float64) bool {
+
+	// already equal?
+	if a == b {
+		return true
+	}
+
+	diff := math.Abs(a - b)
+	if a == 0.0 || b == 0.0 || diff < math.SmallestNonzeroFloat64 {
+		return diff < epsilon*math.SmallestNonzeroFloat64
+	}
+
+	return diff/(math.Abs(a)+math.Abs(b)) < epsilon
+}
+
+func NewMonkey() *Monkey {
+	monkey := new(Monkey)
+	// monkey.animal = Animal{health: 100.0 ,healthStatus: Alive}
+	monkey.animal = Animal{health: 100.0, healthStatus: Alive}
+	return monkey
+}
+
+func NewMonkeySet(initial Health) *Monkey {
+	monkey := new(Monkey)
+	// monkey.animal = Animal{health: 100.0 ,healthStatus: Alive}
+	monkey.animal = *NewAnimalSet(initial)
+	return monkey
+}
 func (monkey *Monkey) DecreaseHealth(percentage int) {
 	if monkey.animal.healthStatus == Alive {
-		val := float32(monkey.animal.health) * float32(percentage) / float32(100.0)
-		val2 := float32(monkey.animal.health) - val
+		val := float64(monkey.animal.health) * float64(percentage) / float64(100.0)
+		val2 := float64(monkey.animal.health) - val
 		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
 		monkey.animal.health = Health(val2)
 		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
@@ -50,10 +97,10 @@ func (monkey *Monkey) DecreaseHealth(percentage int) {
 	}
 }
 
-func (monkey *Monkey) IncreaseHealth(percentage float32) {
+func (monkey *Monkey) IncreaseHealth(percentage float64) {
 	if monkey.animal.healthStatus == Alive {
-		val := float32(monkey.animal.health) * float32(percentage) / float32(100.0)
-		monkey.animal.health = Health(float32(monkey.animal.health) + val)
+		val := float64(monkey.animal.health) * float64(percentage) / float64(100.0)
+		monkey.animal.health = Health(float64(monkey.animal.health) + val)
 		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
 		if monkey.animal.health > 100.0 {
 			monkey.animal.health = 100.0
@@ -81,19 +128,19 @@ func reduceHealth() int {
 }
 
 // Generate random number between min and max (10 and 25)
-func feedIncreasePercentage() float32 {
+func feedIncreasePercentage() float64 {
 	// rand.Seed(time.Now().UTC().UnixNano())
-	return rand.Float32()*(maxFeedIncrease-minFeedIncrease) + minFeedIncrease
+	return rand.Float64()*(maxFeedIncrease-minFeedIncrease) + minFeedIncrease
 }
 
-type increaseHealthType func() float32
+type increaseHealthType func() float64
 
 // I thought this needed a parameter to hve a different random value each time but it doesnt
 func singleFeedValue() increaseHealthType {
 	allowChanges := true
 	a := feedIncreasePercentage()
 
-	return func() float32 {
+	return func() float64 {
 		if allowChanges {
 			allowChanges = false
 		}
@@ -104,13 +151,6 @@ func singleFeedValue() increaseHealthType {
 func main() {
 	monkeyIncrease := singleFeedValue()
 
-	// monkey := Monkey{animal: Animal{health: InitialHealth, healthStatus: InitialHealthStatus}}
-	// monkey.animal.health = monkey.animal.health + monkeyIncrease
-	// var val float32
-	// val = val + monkeyIncrease()
-
-	// fmt.Printf("random %.2f/n", feedIncreasePercentage())
-	// fmt.Printf("random %.2f/n", feedIncreasePercentage())
 	fmt.Println(monkeyIncrease())
 	fmt.Println(monkeyIncrease())
 
