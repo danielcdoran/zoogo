@@ -97,7 +97,7 @@ func (monkey *Monkey) DecreaseHealth(percentage int) {
 	}
 }
 
-func (monkey *Monkey) IncreaseHealth(percentage float64) {
+func (monkey *Monkey) Feed(percentage float64) {
 	if monkey.animal.healthStatus == Alive {
 		val := float64(monkey.animal.health) * float64(percentage) / float64(100.0)
 		monkey.animal.health = Health(float64(monkey.animal.health) + val)
