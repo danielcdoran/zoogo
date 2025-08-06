@@ -44,7 +44,9 @@ func NewAnimalSet(initial Health) *Animal {
 type increaseHealth func() float64
 
 type Monkey struct {
+	name   string
 	animal Animal
+
 	// fn     func(*int)
 }
 
@@ -68,6 +70,7 @@ func nearlyEqual(a, b, epsilon float64) bool {
 
 func NewMonkey() *Monkey {
 	monkey := new(Monkey)
+	monkey.name = "Monkey"
 	// monkey.animal = Animal{health: 100.0 ,healthStatus: Alive}
 	monkey.animal = Animal{health: 100.0, healthStatus: Alive}
 	return monkey
@@ -149,16 +152,9 @@ func singleFeedValue() increaseHealthType {
 }
 
 func main() {
-	monkeyIncrease := singleFeedValue()
-
-	fmt.Println(monkeyIncrease())
-	fmt.Println(monkeyIncrease())
-
-	monkeyIncrease2 := singleFeedValue()
-	// val = val + monkeyIncrease2()
-	fmt.Println(monkeyIncrease2())
-	fmt.Println(monkeyIncrease2())
-	fmt.Println(monkeyIncrease2())
-	fmt.Println(monkeyIncrease2())
+	animal := NewAnimal()
+	fmt.Println(animal)
+	monkey := NewMonkey()
+	fmt.Println(monkey)
 
 }
