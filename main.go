@@ -2,196 +2,139 @@ package main
 
 import (
 	"fmt"
-	"math"
-	"math/rand"
+	"log"
 )
 
-// Define states
-type Health float64
+/* ---------- State interface ---------- */
 
-type HealthStatus int
-
-const maxFeedIncrease = 25.0
-const minFeedIncrease = 10.0
-
-const (
-	Alive HealthStatus = iota
-	Dead
-)
-
-const InitialHealth = 100.0
-const InitialHealthStatus = Alive
-
-type Animal struct {
-	health       Health
-	healthStatus HealthStatus
+type State interface {
+	approve() error
+	refund() error
 }
 
-func NewAnimal() *Animal {
-	animal := new(Animal)
-	animal.health = 100.0
-	animal.healthStatus = Alive
-	return animal
+/* ---------- Context ---------- */
+
+type Order struct {
+	// singleton state objects
+	unknown    State
+	checkout   State
+	inProgress State
+	succeed    State
+	canceled   State
+
+	currentState State
+	id           string
 }
 
-func NewAnimalSet(initial Health) *Animal {
-	animal := new(Animal)
-	animal.health = initial
-	animal.healthStatus = Alive
-	return animal
+func newOrder(id string) *Order {
+	o := &Order{id: id}
+	// create concrete states, each holds a back‑pointer to the context
+	o.unknown = &unknownState{o}
+	o.checkout = &checkoutState{o}
+	o.inProgress = &inProgressState{o}
+	o.succeed = &succeedState{o}
+	o.canceled = &canceledState{o}
+
+	o.setState(o.unknown) // initial state
+	return o
 }
 
-type increaseHealth func() float64
+/* -- context helpers that delegate to state -- */
 
-type Monkey struct {
-	name   string
-	animal Animal
-	// state  Monkeyer
+func (o *Order) approve() error { return o.currentState.approve() }
+func (o *Order) refund() error  { return o.currentState.refund() }
 
-	// fn     func(*int)
+func (o *Order) setState(s State) {
+	o.currentState = s
+	fmt.Printf("🟢  Order %s switched to %T\n", o.id, s)
 }
 
-//	from https://stackoverflow.com/questions/47969385/go-float-comparison
-//
-// ABS does not have float32 value
+/* ---------- Concrete states ---------- */
 
-func NewMonkey() *Monkey {
-	monkey := new(Monkey)
-	monkey.name = "Monkey"
-	// monkey.animal = Animal{health: 100.0 ,healthStatus: Alive}
-	monkey.animal = Animal{health: 100.0, healthStatus: Alive}
-	return monkey
+/* 1. unknown -------------------------------------------------------------- */
+type unknownState struct{ order *Order }
+
+func (s *unknownState) approve() error {
+	fmt.Println("details confirmed, moving to checkout")
+	s.order.setState(s.order.checkout)
+	return nil
+}
+func (s *unknownState) refund() error {
+	return fmt.Errorf("cannot refund: order not created yet")
 }
 
-func NewMonkeySet(initial Health) *Monkey {
-	monkey := new(Monkey)
-	// monkey.animal = Animal{health: 100.0 ,healthStatus: Alive}
-	monkey.animal = *NewAnimalSet(initial)
-	return monkey
+/* 2. checkout ------------------------------------------------------------- */
+type checkoutState struct{ order *Order }
+
+func (s *checkoutState) approve() error {
+	fmt.Println("payment started")
+	s.order.setState(s.order.inProgress)
+	return nil
 }
-func (monkey *Monkey) DecreaseHealth(percentage int) {
-	if monkey.animal.healthStatus == Alive {
-		val := float64(monkey.animal.health) * float64(percentage) / float64(100.0)
-		val2 := float64(monkey.animal.health) - val
-		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
-		monkey.animal.health = Health(val2)
-		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
-	} else {
-		fmt.Println("Animal is already dead")
-		return
-	}
-	// Might have died in the transition
-	if monkey.animal.health <= monkey.getDeadLimit() {
-		monkey.animal.healthStatus = Dead
-		fmt.Println("Animal has died")
-	}
+func (s *checkoutState) refund() error {
+	s.order.setState(s.order.canceled)
+	return nil
 }
 
-func (monkey *Monkey) Feed(percentage float64) {
-	if monkey.animal.healthStatus == Alive {
-		val := float64(monkey.animal.health) * float64(percentage) / float64(100.0)
-		monkey.animal.health = Health(float64(monkey.animal.health) + val)
-		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
-		if monkey.animal.health > 100.0 {
-			monkey.animal.health = 100.0
-		}
-		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
-	} else {
-		fmt.Println("Animal is already dead")
-		return
-	}
-	// Might have died in the transition
-	if monkey.animal.health <= monkey.getDeadLimit() {
-		monkey.animal.healthStatus = Dead
-		fmt.Println("Animal has died")
-	}
+/* 3. inProgress ----------------------------------------------------------- */
+type inProgressState struct{ order *Order }
+
+func (s *inProgressState) approve() error {
+	fmt.Println("order fulfilled")
+	s.order.setState(s.order.succeed)
+	return nil
+}
+func (s *inProgressState) refund() error {
+	fmt.Println("cancelling in‑progress order")
+	s.order.setState(s.order.canceled)
+	return nil
 }
 
-func (monkey *Monkey) getDeadLimit() Health {
-	return Health(30.0)
+/* 4. succeed -------------------------------------------------------------- */
+type succeedState struct{ order *Order }
+
+func (s *succeedState) approve() error {
+	return fmt.Errorf("order already succeeded")
+}
+func (s *succeedState) refund() error {
+	fmt.Println("refund processed")
+	s.order.setState(s.order.canceled)
+	return nil
 }
 
-type MonkeyDead struct {
-	name   string
-	monkey Monkey
+/* 5. canceled ------------------------------------------------------------- */
+type canceledState struct{ order *Order }
+
+func (s *canceledState) approve() error {
+	return fmt.Errorf("cannot approve: order is canceled")
+}
+func (s *canceledState) refund() error {
+	return fmt.Errorf("order already canceled / refunded")
 }
 
-func NewMonkeyDead(copyThisMonkey *Monkey) *MonkeyDead {
-	monkeyDead := new(MonkeyDead)
-	monkeyDead.monkey = *copyThisMonkey
-	monkeyDead.name = "Monkey Dead"
-	return monkeyDead
-}
-func reduceHealth() int {
-	const max = 20
-	const min = 0
-	return rand.Intn(max-min) - min
-}
-
-// Generate random number between min and max (10 and 25)
-func feedIncreasePercentage() float64 {
-	// rand.Seed(time.Now().UTC().UnixNano())
-	return rand.Float64()*(maxFeedIncrease-minFeedIncrease) + minFeedIncrease
-}
-
-type increaseHealthType func() float64
-
-// I thought this needed a parameter to hve a different random value each time but it doesnt
-func singleFeedValue() increaseHealthType {
-	allowChanges := true
-	a := feedIncreasePercentage()
-
-	return func() float64 {
-		if allowChanges {
-			allowChanges = false
-		}
-		return a
-	}
-}
-
-func nearlyEqual(a, b, epsilon float64) bool {
-
-	// already equal?
-	if a == b {
-		return true
-	}
-
-	diff := math.Abs(a - b)
-	if a == 0.0 || b == 0.0 || diff < math.SmallestNonzeroFloat64 {
-		return diff < epsilon*math.SmallestNonzeroFloat64
-	}
-
-	return diff/(math.Abs(a)+math.Abs(b)) < epsilon
-}
-
-type Monkeyer interface {
-	DecreaseHealth()
-}
-
-type Thing struct {
-	state Monkeyer
-}
-
-type MonkeyAlive struct {
-	health Health
-	Monkeyer
-}
-
-func (s *MonkeyAlive) DecreaseHealth() {
-	s.health = s.health + 10
-}
-
-type MonkeyDeaded struct {
-	health Health
-}
-
-func (s *MonkeyDeaded) DecreaseHealth() {
-	s.health = s.health - 10
-}
+/* ---------- Demo ---------- */
 
 func main() {
-	animal := NewAnimal()
-	fmt.Println(animal)
-	monkey := NewMonkey()
-	fmt.Println(monkey)
+	o := newOrder("ORD‑42")
+
+	// happy path
+	if err := o.approve(); err != nil {
+		log.Fatal(err)
+	} // unknown -> checkout
+	if err := o.approve(); err != nil {
+		log.Fatal(err)
+	} // checkout -> inProgress
+	if err := o.approve(); err != nil {
+		log.Fatal(err)
+	} // inProgress -> succeed
+
+	// now refund it
+	if err := o.refund(); err != nil {
+		log.Fatal(err)
+	} // succeed -> canceled
+
+	// try an invalid transition
+	if err := o.approve(); err != nil {
+		fmt.Println("expected error:", err)
+	}
 }
