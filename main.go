@@ -46,6 +46,7 @@ type increaseHealth func() float64
 type Monkey struct {
 	name   string
 	animal Animal
+	// state  Monkeyer
 
 	// fn     func(*int)
 }
@@ -53,20 +54,6 @@ type Monkey struct {
 //	from https://stackoverflow.com/questions/47969385/go-float-comparison
 //
 // ABS does not have float32 value
-func nearlyEqual(a, b, epsilon float64) bool {
-
-	// already equal?
-	if a == b {
-		return true
-	}
-
-	diff := math.Abs(a - b)
-	if a == 0.0 || b == 0.0 || diff < math.SmallestNonzeroFloat64 {
-		return diff < epsilon*math.SmallestNonzeroFloat64
-	}
-
-	return diff/(math.Abs(a)+math.Abs(b)) < epsilon
-}
 
 func NewMonkey() *Monkey {
 	monkey := new(Monkey)
@@ -124,6 +111,17 @@ func (monkey *Monkey) getDeadLimit() Health {
 	return Health(30.0)
 }
 
+type MonkeyDead struct {
+	name   string
+	monkey Monkey
+}
+
+func NewMonkeyDead(copyThisMonkey *Monkey) *MonkeyDead {
+	monkeyDead := new(MonkeyDead)
+	monkeyDead.monkey = *copyThisMonkey
+	monkeyDead.name = "Monkey Dead"
+	return monkeyDead
+}
 func reduceHealth() int {
 	const max = 20
 	const min = 0
@@ -151,10 +149,49 @@ func singleFeedValue() increaseHealthType {
 	}
 }
 
+func nearlyEqual(a, b, epsilon float64) bool {
+
+	// already equal?
+	if a == b {
+		return true
+	}
+
+	diff := math.Abs(a - b)
+	if a == 0.0 || b == 0.0 || diff < math.SmallestNonzeroFloat64 {
+		return diff < epsilon*math.SmallestNonzeroFloat64
+	}
+
+	return diff/(math.Abs(a)+math.Abs(b)) < epsilon
+}
+
+type Monkeyer interface {
+	DecreaseHealth()
+}
+
+type Thing struct {
+	state Monkeyer
+}
+
+type MonkeyAlive struct {
+	health Health
+	Monkeyer
+}
+
+func (s *MonkeyAlive) DecreaseHealth() {
+	s.health = s.health + 10
+}
+
+type MonkeyDeaded struct {
+	health Health
+}
+
+func (s *MonkeyDeaded) DecreaseHealth() {
+	s.health = s.health - 10
+}
+
 func main() {
 	animal := NewAnimal()
 	fmt.Println(animal)
 	monkey := NewMonkey()
 	fmt.Println(monkey)
-
 }
