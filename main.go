@@ -47,7 +47,7 @@ type increaseHealth func() float64
 type Monkey struct {
 	name   string
 	animal Animal
-	// state  Monkeyer
+	state  HealthChanger
 
 	// fn     func(*int)
 }
@@ -60,7 +60,7 @@ func NewMonkey() *Monkey {
 	monkey := new(Monkey)
 	monkey.name = "Monkey"
 	// monkey.animal = Animal{health: 100.0 ,healthStatus: Alive}
-	monkey.animal = Animal{health: 100.0, healthStatus: Alive}
+	monkey.state = MonkeyAlive{health: 100}
 	return monkey
 }
 
@@ -112,17 +112,6 @@ func (monkey *Monkey) getDeadLimit() Health {
 	return Health(30.0)
 }
 
-// type MonkeyDead struct {
-// 	name   string
-// 	monkey Monkey
-// }
-
-//	func NewMonkeyDead(copyThisMonkey *Monkey) *MonkeyDead {
-//		monkeyDead := new(MonkeyDead)
-//		monkeyDead.monkey = *copyThisMonkey
-//		monkeyDead.name = "Monkey Dead"
-//		return monkeyDead
-//	}
 func reduceHealth() int {
 	const max = 20
 	const min = 0
@@ -191,25 +180,76 @@ func (s *MonkeyDeaded) DecreaseHealth() {
 }
 
 type HealthChanger interface {
-	DecreaseHealth() HealthChanger
+	DecreaseHealth(int) HealthChanger
 }
 type MonkeyAlive struct {
-	health int
+	health float64
+}
+
+func NewMonkeyAlive() *MonkeyAlive {
+	monkey := new(MonkeyAlive)
+	monkey.health = 100.0
+	return monkey
+}
+
+func MonkeyAliveSetHealth(health float64) *MonkeyAlive {
+	monkey := new(MonkeyAlive)
+	monkey.health = health
+	return monkey
+}
+func (val MonkeyAlive) DecreaseHealth(percentage int) HealthChanger {
+	val.health = val.health - val.health*float64(percentage)/float64(100.0)
+	if val.health <= val.getDeadLimit() {
+		return MonkeyDead{val.health}
+	}
+	return MonkeyAliveSetHealth(val.health)
+}
+
+func (val *MonkeyAlive) getDeadLimit() float64 {
+	return 30.0
 }
 
 type MonkeyDead struct {
-	health int
+	health float64
 }
 
-func (val MonkeyAlive) DecreaseHealth() HealthChanger {
-	stuff := MonkeyDead{health: 34}
-	return stuff
+func NewMonkeyDead(health float64) *MonkeyDead {
+	monkey := new(MonkeyDead)
+	monkey.health = health
+	return monkey
 }
 
-func (val MonkeyDead) DecreaseHealth() HealthChanger {
-	stuff := MonkeyAlive{health: 67}
-	return stuff
+func (val MonkeyDead) DecreaseHealth(percentage int) HealthChanger {
+
+	return MonkeyDead{val.health}
 }
+
+// func (val MonkeyAlive) DecreaseHealth(percentage int) HealthChanger {
+// 	val.health = val.health - val.health*float64(percentage)/float64(100.0)
+// 	// Might have died in the transition
+// 	if val.health <= val.getDeadLimit() {
+// 		return MonkeyDead{health: val.health}
+// 	}
+// 	return MonkeyAlive{val.health}
+// }
+
+// func (monkey *Monkey) DecreaseHealth(percentage int) {
+// 	if monkey.animal.healthStatus == Alive {
+// 		val := float64(monkey.animal.health) * float64(percentage) / float64(100.0)
+// 		val2 := float64(monkey.animal.health) - val
+// 		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
+// 		monkey.animal.health = Health(val2)
+// 		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
+// 	} else {
+// 		fmt.Println("Animal is already dead")
+// 		return
+// 	}
+// 	// Might have died in the transition
+// 	if monkey.animal.health <= monkey.getDeadLimit() {
+// 		monkey.animal.healthStatus = Dead
+// 		fmt.Println("Animal has died")
+// 	}
+// }
 
 func main() {
 	animal := NewAnimal()
@@ -218,7 +258,7 @@ func main() {
 	fmt.Println(monkey)
 
 	var m1 HealthChanger
-	m1 = MonkeyAlive{health: 345}
-	m1 = m1.DecreaseHealth()
+	m1 = MonkeyAliveSetHealth(32.0)
+	m1 = m1.DecreaseHealth(29.0)
 	fmt.Println(reflect.TypeOf(m1))
 }
