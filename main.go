@@ -56,24 +56,24 @@ type Health struct {
 	val int
 }
 
-type Change interface {
-	calculate() Change
+type HealthChanger interface {
+	DecreaseHealth() HealthChanger
 }
 type MonkeyAlive struct {
-	Health
+	health int
 }
 
 type MonkeyDead struct {
-	Health
+	health int
 }
 
-func (val MonkeyAlive) calculate() Change {
-	stuff := MonkeyDead{Health{val: 34}}
+func (val MonkeyAlive) DecreaseHealth() HealthChanger {
+	stuff := MonkeyDead{health: 34}
 	return stuff
 }
 
-func (val MonkeyDead) calculate() Change {
-	stuff := MonkeyAlive{Health{val: 99}}
+func (val MonkeyDead) DecreaseHealth() HealthChanger {
+	stuff := MonkeyAlive{health: 67}
 	return stuff
 }
 func main() {
@@ -83,8 +83,8 @@ func main() {
 	incomeStreams := []Income{project1, project2, project3}
 	calculateNetIncome(incomeStreams)
 
-	var m1 Change
-	m1 = MonkeyAlive{Health{val: 345}}
-	m1 = m1.calculate()
+	var m1 HealthChanger
+	m1 = MonkeyAlive{health: 345}
+	m1 = m1.DecreaseHealth()
 	fmt.Println(reflect.TypeOf(m1))
 }
