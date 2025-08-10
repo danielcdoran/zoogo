@@ -2,139 +2,89 @@ package main
 
 import (
 	"fmt"
-	"log"
+	"reflect"
 )
 
-/* ---------- State interface ---------- */
-
-type State interface {
-	approve() error
-	refund() error
+type Income interface {
+	calculate() int
+	source() string
 }
 
-/* ---------- Context ---------- */
-
-type Order struct {
-	// singleton state objects
-	unknown    State
-	checkout   State
-	inProgress State
-	succeed    State
-	canceled   State
-
-	currentState State
-	id           string
+type FixedBilling struct {
+	projectName  string
+	biddedAmount int
 }
 
-func newOrder(id string) *Order {
-	o := &Order{id: id}
-	// create concrete states, each holds a back‑pointer to the context
-	o.unknown = &unknownState{o}
-	o.checkout = &checkoutState{o}
-	o.inProgress = &inProgressState{o}
-	o.succeed = &succeedState{o}
-	o.canceled = &canceledState{o}
-
-	o.setState(o.unknown) // initial state
-	return o
+type TimeAndMaterial struct {
+	projectName string
+	noOfHours   int
+	hourlyRate  int
 }
 
-/* -- context helpers that delegate to state -- */
-
-func (o *Order) approve() error { return o.currentState.approve() }
-func (o *Order) refund() error  { return o.currentState.refund() }
-
-func (o *Order) setState(s State) {
-	o.currentState = s
-	fmt.Printf("🟢  Order %s switched to %T\n", o.id, s)
+type Time struct {
+	TimeAndMaterial
 }
 
-/* ---------- Concrete states ---------- */
-
-/* 1. unknown -------------------------------------------------------------- */
-type unknownState struct{ order *Order }
-
-func (s *unknownState) approve() error {
-	fmt.Println("details confirmed, moving to checkout")
-	s.order.setState(s.order.checkout)
-	return nil
-}
-func (s *unknownState) refund() error {
-	return fmt.Errorf("cannot refund: order not created yet")
+func (fb FixedBilling) calculate() int {
+	fmt.Println("fixed billing")
+	return fb.biddedAmount
 }
 
-/* 2. checkout ------------------------------------------------------------- */
-type checkoutState struct{ order *Order }
-
-func (s *checkoutState) approve() error {
-	fmt.Println("payment started")
-	s.order.setState(s.order.inProgress)
-	return nil
-}
-func (s *checkoutState) refund() error {
-	s.order.setState(s.order.canceled)
-	return nil
+func (fb FixedBilling) source() string {
+	return fb.projectName
 }
 
-/* 3. inProgress ----------------------------------------------------------- */
-type inProgressState struct{ order *Order }
-
-func (s *inProgressState) approve() error {
-	fmt.Println("order fulfilled")
-	s.order.setState(s.order.succeed)
-	return nil
-}
-func (s *inProgressState) refund() error {
-	fmt.Println("cancelling in‑progress order")
-	s.order.setState(s.order.canceled)
-	return nil
+func (tm TimeAndMaterial) calculate() int {
+	fmt.Println("Tiem and material")
+	return tm.noOfHours * tm.hourlyRate
 }
 
-/* 4. succeed -------------------------------------------------------------- */
-type succeedState struct{ order *Order }
-
-func (s *succeedState) approve() error {
-	return fmt.Errorf("order already succeeded")
-}
-func (s *succeedState) refund() error {
-	fmt.Println("refund processed")
-	s.order.setState(s.order.canceled)
-	return nil
+func (tm TimeAndMaterial) source() string {
+	return tm.projectName
 }
 
-/* 5. canceled ------------------------------------------------------------- */
-type canceledState struct{ order *Order }
-
-func (s *canceledState) approve() error {
-	return fmt.Errorf("cannot approve: order is canceled")
-}
-func (s *canceledState) refund() error {
-	return fmt.Errorf("order already canceled / refunded")
-}
-
-/* ---------- Demo ---------- */
-
-func main() {
-	o := newOrder("ORD‑42")
-
-	// happy path
-	if err := o.approve(); err != nil {
-		log.Fatal(err)
-	} // unknown -> checkout
-	if err := o.approve(); err != nil {
-		log.Fatal(err)
-	} // checkout -> inProgress
-	if err := o.approve(); err != nil {
-		log.Fatal(err)
-	} // inProgress -> succeed
-
-	// now refund it
-	if err := o.refund(); err != nil {
-		log.Fatal(err)
-	} // succeed -> canceled
-
-	// try an invalid transition
-	if err := o.approve(); err != nil {
-		fmt.Println("expected error:", err)
+func calculateNetIncome(ic []Income) {
+	var netincome int = 0
+	for _, income := range ic {
+		fmt.Printf("Income From %s = $%d\n", income.source(), income.calculate())
+		netincome += income.calculate()
 	}
+	fmt.Printf("Net income of organization = $%d", netincome)
+}
+
+type Health struct {
+	val int
+}
+
+type Change interface {
+	calculate() Change
+}
+type MonkeyAlive struct {
+	Health
+}
+
+type MonkeyDead struct {
+	Health
+}
+
+func (val MonkeyAlive) calculate() Change {
+	stuff := MonkeyDead{Health{val: 34}}
+	return stuff
+}
+
+func (val MonkeyDead) calculate() Change {
+	stuff := MonkeyAlive{Health{val: 99}}
+	return stuff
+}
+func main() {
+	project1 := FixedBilling{projectName: "Project 1", biddedAmount: 5000}
+	project2 := FixedBilling{projectName: "Project 2", biddedAmount: 10000}
+	project3 := TimeAndMaterial{projectName: "Project 3", noOfHours: 160, hourlyRate: 25}
+	incomeStreams := []Income{project1, project2, project3}
+	calculateNetIncome(incomeStreams)
+
+	var m1 Change
+	m1 = MonkeyAlive{Health{val: 345}}
+	m1 = m1.calculate()
+	fmt.Println(reflect.TypeOf(m1))
 }
