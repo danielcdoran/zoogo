@@ -111,17 +111,17 @@ func (monkey *Monkey) getDeadLimit() Health {
 	return Health(30.0)
 }
 
-type MonkeyDead struct {
-	name   string
-	monkey Monkey
-}
+// type MonkeyDead struct {
+// 	name   string
+// 	monkey Monkey
+// }
 
-func NewMonkeyDead(copyThisMonkey *Monkey) *MonkeyDead {
-	monkeyDead := new(MonkeyDead)
-	monkeyDead.monkey = *copyThisMonkey
-	monkeyDead.name = "Monkey Dead"
-	return monkeyDead
-}
+//	func NewMonkeyDead(copyThisMonkey *Monkey) *MonkeyDead {
+//		monkeyDead := new(MonkeyDead)
+//		monkeyDead.monkey = *copyThisMonkey
+//		monkeyDead.name = "Monkey Dead"
+//		return monkeyDead
+//	}
 func reduceHealth() int {
 	const max = 20
 	const min = 0
@@ -172,14 +172,14 @@ type Thing struct {
 	state Monkeyer
 }
 
-type MonkeyAlive struct {
-	health Health
-	Monkeyer
-}
+// type MonkeyAlive struct {
+// 	health Health
+// 	Monkeyer
+// }
 
-func (s *MonkeyAlive) DecreaseHealth() {
-	s.health = s.health + 10
-}
+// func (s *MonkeyAlive) DecreaseHealth() {
+// 	s.health = s.health + 10
+// }
 
 type MonkeyDeaded struct {
 	health Health
@@ -187,6 +187,27 @@ type MonkeyDeaded struct {
 
 func (s *MonkeyDeaded) DecreaseHealth() {
 	s.health = s.health - 10
+}
+
+type HealthChanger interface {
+	DecreaseHealth() HealthChanger
+}
+type MonkeyAlive struct {
+	health int
+}
+
+type MonkeyDead struct {
+	health int
+}
+
+func (val MonkeyAlive) DecreaseHealth() HealthChanger {
+	stuff := MonkeyDead{health: 34}
+	return stuff
+}
+
+func (val MonkeyDead) DecreaseHealth() HealthChanger {
+	stuff := MonkeyAlive{health: 67}
+	return stuff
 }
 
 func main() {
