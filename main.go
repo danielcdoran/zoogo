@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"reflect"
 )
 
 // Define states
@@ -215,4 +216,9 @@ func main() {
 	fmt.Println(animal)
 	monkey := NewMonkey()
 	fmt.Println(monkey)
+
+	var m1 HealthChanger
+	m1 = MonkeyAlive{health: 345}
+	m1 = m1.DecreaseHealth()
+	fmt.Println(reflect.TypeOf(m1))
 }
