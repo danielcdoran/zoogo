@@ -52,10 +52,6 @@ func calculateNetIncome(ic []Income) {
 	fmt.Printf("Net income of organization = $%d", netincome)
 }
 
-type Health struct {
-	val int
-}
-
 type HealthChanger interface {
 	DecreaseHealth() HealthChanger
 }
