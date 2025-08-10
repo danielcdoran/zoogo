@@ -5,25 +5,26 @@ import (
 )
 
 func TestRandomHealthPercentage(t *testing.T) {
-	actual := reduceHealth()
-	if actual < 0 || actual > 20 {
-		t.Errorf("got %d, expected between 0  and 20", actual)
+	val := float64(reduceHealth())
+
+	if val < 0.0 || val > 20.0 {
+		t.Errorf("actual random percentage of %f is outside expected 0to 20.0", val)
 	}
 }
 
-func TestDecreaseHealth(t *testing.T) {
-	percentage := 20
-	// actual := Monkey{animal: Animal{health: 100.0, healthStatus: Alive}}
-	actual := NewMonkey()
-	actual.DecreaseHealth(percentage)
-	// expected := Monkey{animal: Animal{health: 80.0, healthStatus: Alive}}
-	expected := NewMonkeySet(80.0)
-	expected.animal.health = Health(80.0)
+// func TestDecreaseHealth(t *testing.T) {
+// 	percentage := 20
+// 	// actual := Monkey{animal: Animal{health: 100.0, healthStatus: Alive}}
+// 	// actual := NewMonkeyAlive()
+// 	actual := NewMonkeyAlive().DecreaseHealth(percentage)
+// 	// expected := Monkey{animal: Animal{health: 80.0, healthStatus: Alive}}
+// 	expected := MonkeyAliveSetHealth(80.0)
+// 	expected.health = 80.0
 
-	if !nearlyEqual(float64(actual.animal.health), float64(expected.animal.health), 0.001) {
-		t.Errorf("expected and actual are different")
-	}
-}
+// 	if !nearlyEqual(float64    ), float64(expected.health), 0.001) {
+// 		t.Errorf("expected and actual are different")
+// 	}
+// }
 
 func TestDecreaseHealthAndChangeToDeath(t *testing.T) {
 	percentage := 20

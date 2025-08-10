@@ -162,23 +162,6 @@ type Thing struct {
 	state Monkeyer
 }
 
-// type MonkeyAlive struct {
-// 	health Health
-// 	Monkeyer
-// }
-
-// func (s *MonkeyAlive) DecreaseHealth() {
-// 	s.health = s.health + 10
-// }
-
-type MonkeyDeaded struct {
-	health Health
-}
-
-func (s *MonkeyDeaded) DecreaseHealth() {
-	s.health = s.health - 10
-}
-
 type HealthChanger interface {
 	DecreaseHealth(int) HealthChanger
 }
@@ -197,10 +180,14 @@ func MonkeyAliveSetHealth(health float64) *MonkeyAlive {
 	monkey.health = health
 	return monkey
 }
+func (val MonkeyAlive) Equal(other MonkeyAlive) bool {
+	return nearlyEqual(val.health, other.health, 0.001)
+}
+
 func (val MonkeyAlive) DecreaseHealth(percentage int) HealthChanger {
 	val.health = val.health - val.health*float64(percentage)/float64(100.0)
 	if val.health <= val.getDeadLimit() {
-		return MonkeyDead{val.health}
+		return NewMonkeyDead(val.health)
 	}
 	return MonkeyAliveSetHealth(val.health)
 }
@@ -223,33 +210,6 @@ func (val MonkeyDead) DecreaseHealth(percentage int) HealthChanger {
 
 	return MonkeyDead{val.health}
 }
-
-// func (val MonkeyAlive) DecreaseHealth(percentage int) HealthChanger {
-// 	val.health = val.health - val.health*float64(percentage)/float64(100.0)
-// 	// Might have died in the transition
-// 	if val.health <= val.getDeadLimit() {
-// 		return MonkeyDead{health: val.health}
-// 	}
-// 	return MonkeyAlive{val.health}
-// }
-
-// func (monkey *Monkey) DecreaseHealth(percentage int) {
-// 	if monkey.animal.healthStatus == Alive {
-// 		val := float64(monkey.animal.health) * float64(percentage) / float64(100.0)
-// 		val2 := float64(monkey.animal.health) - val
-// 		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
-// 		monkey.animal.health = Health(val2)
-// 		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
-// 	} else {
-// 		fmt.Println("Animal is already dead")
-// 		return
-// 	}
-// 	// Might have died in the transition
-// 	if monkey.animal.health <= monkey.getDeadLimit() {
-// 		monkey.animal.healthStatus = Dead
-// 		fmt.Println("Animal has died")
-// 	}
-// }
 
 func main() {
 	animal := NewAnimal()
