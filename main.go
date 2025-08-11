@@ -44,74 +44,6 @@ func NewAnimalSet(initial Health) *Animal {
 
 type increaseHealth func() float64
 
-type Monkey struct {
-	name   string
-	animal Animal
-	state  HealthChanger
-
-	// fn     func(*int)
-}
-
-//	from https://stackoverflow.com/questions/47969385/go-float-comparison
-//
-// ABS does not have float32 value
-
-func NewMonkey() *Monkey {
-	monkey := new(Monkey)
-	monkey.name = "Monkey"
-	// monkey.animal = Animal{health: 100.0 ,healthStatus: Alive}
-	monkey.state = MonkeyAlive{health: 100}
-	return monkey
-}
-
-func NewMonkeySet(initial Health) *Monkey {
-	monkey := new(Monkey)
-	// monkey.animal = Animal{health: 100.0 ,healthStatus: Alive}
-	monkey.animal = *NewAnimalSet(initial)
-	return monkey
-}
-func (monkey *Monkey) DecreaseHealth(percentage int) {
-	if monkey.animal.healthStatus == Alive {
-		val := float64(monkey.animal.health) * float64(percentage) / float64(100.0)
-		val2 := float64(monkey.animal.health) - val
-		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
-		monkey.animal.health = Health(val2)
-		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
-	} else {
-		fmt.Println("Animal is already dead")
-		return
-	}
-	// Might have died in the transition
-	if monkey.animal.health <= monkey.getDeadLimit() {
-		monkey.animal.healthStatus = Dead
-		fmt.Println("Animal has died")
-	}
-}
-
-func (monkey *Monkey) Feed(percentage float64) {
-	if monkey.animal.healthStatus == Alive {
-		val := float64(monkey.animal.health) * float64(percentage) / float64(100.0)
-		monkey.animal.health = Health(float64(monkey.animal.health) + val)
-		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
-		if monkey.animal.health > 100.0 {
-			monkey.animal.health = 100.0
-		}
-		fmt.Printf("monkey health decreased to %v.\n", monkey.animal.health)
-	} else {
-		fmt.Println("Animal is already dead")
-		return
-	}
-	// Might have died in the transition
-	if monkey.animal.health <= monkey.getDeadLimit() {
-		monkey.animal.healthStatus = Dead
-		fmt.Println("Animal has died")
-	}
-}
-
-func (monkey *Monkey) getDeadLimit() Health {
-	return Health(30.0)
-}
-
 func reduceHealth() int {
 	const max = 20
 	const min = 0
@@ -154,16 +86,17 @@ func nearlyEqual(a, b, epsilon float64) bool {
 	return diff/(math.Abs(a)+math.Abs(b)) < epsilon
 }
 
-type Monkeyer interface {
-	DecreaseHealth()
-}
+// type Monkeyer interface {
+// 	DecreaseHealth()
+// }
 
-type Thing struct {
-	state Monkeyer
-}
+// type Thing struct {
+// 	state Monkeyer
+// }
 
 type HealthChanger interface {
 	DecreaseHealth(int) HealthChanger
+	// Feed(int) HealthChanger
 	getHealth() float64
 }
 type MonkeyAlive struct {
@@ -225,10 +158,6 @@ func (val MonkeyDead) Equal(other MonkeyDead) bool {
 }
 
 func main() {
-	animal := NewAnimal()
-	fmt.Println(animal)
-	monkey := NewMonkey()
-	fmt.Println(monkey)
 
 	var m1 HealthChanger
 	m1 = MonkeyAliveSetHealth(32.0)
