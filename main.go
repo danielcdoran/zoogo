@@ -86,17 +86,9 @@ func nearlyEqual(a, b, epsilon float64) bool {
 	return diff/(math.Abs(a)+math.Abs(b)) < epsilon
 }
 
-// type Monkeyer interface {
-// 	DecreaseHealth()
-// }
-
-// type Thing struct {
-// 	state Monkeyer
-// }
-
 type HealthChanger interface {
 	DecreaseHealth(int) HealthChanger
-	// Feed(int) HealthChanger
+	Feed(int) HealthChanger
 	getHealth() float64
 }
 type MonkeyAlive struct {
@@ -126,6 +118,14 @@ func (val MonkeyAlive) DecreaseHealth(percentage int) HealthChanger {
 	return MonkeyAliveSetHealth(val.health)
 }
 
+func (val MonkeyAlive) Feed(percentage int) HealthChanger {
+	val.health = val.health + val.health*float64(percentage)/float64(100.0)
+	if val.health > 100.0 {
+		val.health = 100.0
+	}
+	return MonkeyAliveSetHealth(val.health)
+}
+
 func (val MonkeyAlive) getHealth() float64 {
 	return val.health
 }
@@ -145,7 +145,9 @@ func NewMonkeyDead(health float64) *MonkeyDead {
 }
 
 func (val MonkeyDead) DecreaseHealth(percentage int) HealthChanger {
-
+	return MonkeyDead{val.health}
+}
+func (val MonkeyDead) Feed(percentage int) HealthChanger {
 	return MonkeyDead{val.health}
 }
 
