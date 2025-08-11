@@ -92,17 +92,20 @@ type HealthChanger interface {
 }
 type MonkeyAlive struct {
 	health float64
+	name   string
 }
 
 func NewMonkeyAlive() *MonkeyAlive {
 	monkey := new(MonkeyAlive)
 	monkey.health = 100.0
+	monkey.name = "Monkey Alive"
 	return monkey
 }
 
 func MonkeyAliveSetHealth(health float64) *MonkeyAlive {
 	monkey := new(MonkeyAlive)
 	monkey.health = health
+	monkey.name = "Monkey Alive"
 	return monkey
 }
 func (val MonkeyAlive) Equal(other MonkeyAlive) bool {
@@ -135,19 +138,27 @@ func (val *MonkeyAlive) getDeadLimit() float64 {
 
 type MonkeyDead struct {
 	health float64
+	name   string
 }
 
 func NewMonkeyDead(health float64) *MonkeyDead {
 	monkey := new(MonkeyDead)
 	monkey.health = health
+	monkey.name = "Monkey Dead"
 	return monkey
 }
 
 func (val MonkeyDead) DecreaseHealth(percentage int) HealthChanger {
-	return MonkeyDead{val.health}
+	monkey := new(MonkeyDead)
+	monkey.health = val.health
+	monkey.name = "Monkey Dead"
+	return monkey
 }
 func (val MonkeyDead) Feed(percentage int) HealthChanger {
-	return MonkeyDead{val.health}
+	monkey := new(MonkeyDead)
+	monkey.health = val.health
+	monkey.name = "Monkey Dead"
+	return monkey
 }
 
 func (val MonkeyDead) getHealth() float64 {
