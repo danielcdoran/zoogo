@@ -31,22 +31,18 @@ func TestChangeFromLiveToDeadAndDeathAgain(t *testing.T) {
 	}
 }
 
-func TestFeedCanIncrease2Times(t *testing.T) {
+func TestFeedCanIncrease2TimesNotAbove100(t *testing.T) {
 	var actual HealthChanger
-	actual = MonkeyAliveSetHealth(32.0)
+	actual = MonkeyAliveSetHealth(90.0)
 	actual = actual.Feed(29.0)
-	health := actual.getHealth()
-	if health >= 30.0 {
-		t.Errorf("actual type is greater than life limit")
-	}
-	//  another health decrease should not change health value
-	m2 := actual.DecreaseHealth((29.0))
-	if !nearlyEqual(actual.getHealth(), m2.getHealth(), 0.001) {
-		t.Errorf("Should be no difference between %f and %f", actual, m2)
+	actualHealth := actual.getHealth()
+	expectedHealth := 100.0
+	if !nearlyEqual(actualHealth, 100.0, 0.001) {
+		t.Errorf("Health %f should have been set to %f", actualHealth, expectedHealth)
 	}
 
-	m3 := m2.DecreaseHealth((29.0))
-	if !nearlyEqual(m3.getHealth(), m2.getHealth(), 0.001) {
-		t.Errorf("Should be no difference between %f and %f", m3, m2)
+	health3rd := actual.Feed((29.0))
+	if !nearlyEqual(health3rd.getHealth(), expectedHealth, 0.001) {
+		t.Errorf("Health %f should have been set to %f", health3rd, expectedHealth)
 	}
 }
