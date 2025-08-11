@@ -6,10 +6,39 @@ import (
 
 func TestRandomHealthPercentage(t *testing.T) {
 	val := float64(reduceHealth())
-
 	if val < 0.0 || val > 20.0 {
 		t.Errorf("actual random percentage of %f is outside expected 0to 20.0", val)
 	}
+}
+
+func TestChangeFromLiveToDeadAndDeathAgain(t *testing.T) {
+	var m1 HealthChanger
+	m1 = MonkeyAliveSetHealth(32.0)
+	m1 = m1.DecreaseHealth(29.0)
+	health := m1.getHealth()
+	if health >= 30.0 {
+		t.Errorf("actual type is greater than life limit")
+	}
+	//  another health decrease should not change health value
+	m2 := m1.DecreaseHealth((29.0))
+	if !nearlyEqual(m1.getHealth(), m2.getHealth(), 0.001) {
+		t.Errorf("Should be no difference between %f and %f", m1, m2)
+	}
+
+	m3 := m2.DecreaseHealth((29.0))
+	if !nearlyEqual(m3.getHealth(), m2.getHealth(), 0.001) {
+		t.Errorf("Should be no difference between %f and %f", m3, m2)
+	}
+
+	// expectedType := NewMonkeyDead(47.3)
+	// a1 := reflect.TypeOf(m2)
+	// fmt.Println(a1)
+	// a2 := reflect.TypeOf(expectedType)
+	// fmt.Println(a2)
+	// if reflect.TypeOf(m2) != reflect.TypeOf(expectedType) {
+	// 	t.Errorf("m2 type %f and expected type %f Should be the same", reflect.TypeOf(m2), reflect.TypeOf(expectedType))
+	// 	// output := fmt.Printf("m2 type %T and expected type %T Should be the same", reflect.TypeOf(m2), reflect.TypeOf(expectedType))
+	// }
 }
 
 // func TestDecreaseHealth(t *testing.T) {

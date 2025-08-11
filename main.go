@@ -164,6 +164,7 @@ type Thing struct {
 
 type HealthChanger interface {
 	DecreaseHealth(int) HealthChanger
+	getHealth() float64
 }
 type MonkeyAlive struct {
 	health float64
@@ -192,6 +193,10 @@ func (val MonkeyAlive) DecreaseHealth(percentage int) HealthChanger {
 	return MonkeyAliveSetHealth(val.health)
 }
 
+func (val MonkeyAlive) getHealth() float64 {
+	return val.health
+}
+
 func (val *MonkeyAlive) getDeadLimit() float64 {
 	return 30.0
 }
@@ -209,6 +214,14 @@ func NewMonkeyDead(health float64) *MonkeyDead {
 func (val MonkeyDead) DecreaseHealth(percentage int) HealthChanger {
 
 	return MonkeyDead{val.health}
+}
+
+func (val MonkeyDead) getHealth() float64 {
+	return val.health
+}
+
+func (val MonkeyDead) Equal(other MonkeyDead) bool {
+	return nearlyEqual(val.health, other.health, 0.001)
 }
 
 func main() {
