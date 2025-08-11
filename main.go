@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
-	"reflect"
 )
 
 // Define states
@@ -162,7 +161,24 @@ func (val MonkeyDead) Equal(other MonkeyDead) bool {
 func main() {
 
 	var m1 HealthChanger
-	m1 = MonkeyAliveSetHealth(32.0)
+	m1 = NewMonkeyAlive()
+	fmt.Println(m1)
 	m1 = m1.DecreaseHealth(29.0)
-	fmt.Println(reflect.TypeOf(m1))
+	fmt.Println(m1)
+	m1 = m1.Feed(20.0)
+	fmt.Println(m1)
+	m1 = m1.Feed(20.0)
+	fmt.Println(m1)
+	m1 = m1.DecreaseHealth(29.0)
+	fmt.Println(m1)
+	m1 = m1.DecreaseHealth(29.0)
+	fmt.Println(m1)
+	m1 = m1.DecreaseHealth(29.0)
+	fmt.Println(m1)
+	m1 = m1.DecreaseHealth(29.0)
+	fmt.Println(m1)
+	m1 = m1.DecreaseHealth(29.0)
+	fmt.Println(m1)
+	m1 = m1.DecreaseHealth(29.0)
+	fmt.Println(m1)
 }
