@@ -23,21 +23,18 @@ const InitialHealth = 100.0
 const InitialHealthStatus = Alive
 
 type Animal struct {
-	health       Health
-	healthStatus HealthStatus
+	health float64
 }
 
 func NewAnimal() *Animal {
 	animal := new(Animal)
 	animal.health = 100.0
-	animal.healthStatus = Alive
 	return animal
 }
 
-func NewAnimalSet(initial Health) *Animal {
+func NewAnimalSet(initial float64) *Animal {
 	animal := new(Animal)
 	animal.health = initial
-	animal.healthStatus = Alive
 	return animal
 }
 
@@ -51,7 +48,6 @@ func reduceHealth() int {
 
 // Generate random number between min and max (10 and 25)
 func feedIncreasePercentage() float64 {
-	// rand.Seed(time.Now().UTC().UnixNano())
 	return rand.Float64()*(maxFeedIncrease-minFeedIncrease) + minFeedIncrease
 }
 
@@ -91,45 +87,46 @@ type HealthChanger interface {
 	getHealth() float64
 }
 type MonkeyAlive struct {
-	health float64
 	name   string
+	animal Animal
 }
 
 func NewMonkeyAlive() *MonkeyAlive {
 	monkey := new(MonkeyAlive)
-	monkey.health = 100.0
 	monkey.name = "Monkey Alive"
+	monkey.animal = *NewAnimal()
 	return monkey
 }
 
 func MonkeyAliveSetHealth(health float64) *MonkeyAlive {
 	monkey := new(MonkeyAlive)
-	monkey.health = health
+
 	monkey.name = "Monkey Alive"
+	monkey.animal = *NewAnimalSet(health)
 	return monkey
 }
 func (val MonkeyAlive) Equal(other MonkeyAlive) bool {
-	return nearlyEqual(val.health, other.health, 0.001)
+	return nearlyEqual(val.animal.health, other.animal.health, 0.001)
 }
 
 func (val MonkeyAlive) DecreaseHealth(percentage int) HealthChanger {
-	val.health = val.health - val.health*float64(percentage)/float64(100.0)
-	if val.health <= val.getDeadLimit() {
-		return NewMonkeyDead(val.health)
+	val.animal.health = val.animal.health - val.animal.health*float64(percentage)/float64(100.0)
+	if val.animal.health <= val.getDeadLimit() {
+		return NewMonkeyDead(val.animal.health)
 	}
-	return MonkeyAliveSetHealth(val.health)
+	return MonkeyAliveSetHealth(val.animal.health)
 }
 
 func (val MonkeyAlive) Feed(percentage int) HealthChanger {
-	val.health = val.health + val.health*float64(percentage)/float64(100.0)
-	if val.health > 100.0 {
-		val.health = 100.0
+	val.animal.health = val.animal.health + val.animal.health*float64(percentage)/float64(100.0)
+	if val.animal.health > 100.0 {
+		val.animal.health = 100.0
 	}
-	return MonkeyAliveSetHealth(val.health)
+	return MonkeyAliveSetHealth(val.animal.health)
 }
 
 func (val MonkeyAlive) getHealth() float64 {
-	return val.health
+	return val.animal.health
 }
 
 func (val *MonkeyAlive) getDeadLimit() float64 {
@@ -139,34 +136,36 @@ func (val *MonkeyAlive) getDeadLimit() float64 {
 type MonkeyDead struct {
 	health float64
 	name   string
+	animal Animal
 }
 
 func NewMonkeyDead(health float64) *MonkeyDead {
 	monkey := new(MonkeyDead)
-	monkey.health = health
 	monkey.name = "Monkey Dead"
+	monkey.animal = *NewAnimalSet(health)
 	return monkey
 }
 
 func (val MonkeyDead) DecreaseHealth(percentage int) HealthChanger {
 	monkey := new(MonkeyDead)
-	monkey.health = val.health
 	monkey.name = "Monkey Dead"
+	monkey.animal = val.animal
 	return monkey
 }
 func (val MonkeyDead) Feed(percentage int) HealthChanger {
 	monkey := new(MonkeyDead)
 	monkey.health = val.health
 	monkey.name = "Monkey Dead"
+	monkey.animal = val.animal
 	return monkey
 }
 
 func (val MonkeyDead) getHealth() float64 {
-	return val.health
+	return val.animal.health
 }
 
 func (val MonkeyDead) Equal(other MonkeyDead) bool {
-	return nearlyEqual(val.health, other.health, 0.001)
+	return nearlyEqual(val.animal.health, other.animal.health, 0.001)
 }
 
 func main() {
