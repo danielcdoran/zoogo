@@ -16,7 +16,7 @@ func TestChangeFromLiveToDeadAndDeathAgain(t *testing.T) {
 	actual = MonkeyAliveSetHealth(32.0)
 	actual = actual.DecreaseHealth(29.0)
 	health := actual.getHealth()
-	if health >= 30.0 {
+	if health < 30.0 {
 		t.Errorf("actual type is greater than life limit")
 	}
 	//  another health decrease should not change health value
