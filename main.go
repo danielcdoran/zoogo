@@ -97,7 +97,7 @@ type HealthChanger interface {
 	DecreaseHealth(int) HealthChanger
 	Feed(int) HealthChanger
 	getHealth() float64
-	MoreFeed() HealthChanger
+	MoreFeed(increaseHealthType) HealthChanger
 	LessHealth() HealthChanger
 }
 type MonkeyAlive struct {
@@ -146,8 +146,10 @@ func (val MonkeyAlive) getDeadLimit() float64 {
 	return val.animal.getDeadLimit()
 }
 
-func (val MonkeyAlive) MoreFeed() HealthChanger {
-	return NewMonkeyAliveCopy(&val)
+func (val MonkeyAlive) MoreFeed(addFeed increaseHealthType) HealthChanger {
+	feed := addFeed()
+	ret := val.Feed(int(feed))
+	return ret
 }
 func (val MonkeyAlive) LessHealth() HealthChanger {
 	reduction := reduceHealth()
@@ -188,7 +190,7 @@ func (val MonkeyDead) getHealth() float64 {
 	return val.animal.health
 }
 
-func (val MonkeyDead) MoreFeed() HealthChanger {
+func (val MonkeyDead) MoreFeed(addFeed increaseHealthType) HealthChanger {
 	return NewMonkeyDeadCopy(&val)
 }
 func (val MonkeyDead) LessHealth() HealthChanger {

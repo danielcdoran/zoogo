@@ -60,3 +60,23 @@ func TestClosureSingleValueMultipleCalls(t *testing.T) {
 		t.Errorf("Closure feed1 %f should have same value as feed2 %f", feed2, feed3)
 	}
 }
+
+func TestMoreFeed(t *testing.T) {
+	initialHealth := 50.0
+	var actual HealthChanger
+	actual = MonkeyAliveSetHealth(50.0)
+	feed := singleFeedValue()
+	actual = actual.MoreFeed(feed)
+	if actual.getHealth() <= 50.0 {
+		t.Errorf("Health %f should have be lower than initial (50) it has been set to", actual.getHealth())
+	}
+	actual2 := actual.MoreFeed(feed)
+	if actual2.getHealth() <= 50.0 {
+		t.Errorf("Health %f should have be lower than initial (50) it has been set to", actual.getHealth())
+	}
+	ratio1 := actual.getHealth() / initialHealth
+	ratio2 := actual2.getHealth() / actual.getHealth()
+	if !nearlyEqual(ratio1, ratio2, 0.001) {
+		t.Errorf("Ratio between initial and first feed (%f) is different from next feed %f", ratio1, ratio2)
+	}
+}
