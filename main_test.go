@@ -16,7 +16,7 @@ func TestChangeFromLiveToDeadAndDeathAgain(t *testing.T) {
 	actual = MonkeyAliveSetHealth(32.0)
 	actual = actual.DecreaseHealth(29.0)
 	health := actual.getHealth()
-	if health < 30.0 {
+	if health >= 30.0 { //actual.animal.getDeadLimit()
 		t.Errorf("actual type is greater than life limit")
 	}
 	//  another health decrease should not change health value
@@ -44,5 +44,19 @@ func TestFeedCanIncrease2TimesNotAbove100(t *testing.T) {
 	health3rd := actual.Feed((29.0))
 	if !nearlyEqual(health3rd.getHealth(), expectedHealth, 0.001) {
 		t.Errorf("Health %f should have been set to %f", health3rd, expectedHealth)
+	}
+}
+
+func TestClosureSingleValueMultipleCalls(t *testing.T) {
+	feed := singleFeedValue()
+	feed1 := feed()
+	feed2 := feed()
+	feed3 := feed()
+
+	if !nearlyEqual(feed1, feed2, 0.001) {
+		t.Errorf("Closure feed1 %f should have same value as feed2 %f", feed1, feed2)
+	}
+	if !nearlyEqual(feed2, feed3, 0.001) {
+		t.Errorf("Closure feed1 %f should have same value as feed2 %f", feed2, feed3)
 	}
 }
