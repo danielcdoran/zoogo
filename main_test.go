@@ -5,7 +5,7 @@ import (
 )
 
 func TestRandomHealthPercentage(t *testing.T) {
-	val := float64(reduceHealth())
+	val := float64(ReduceHealth())
 	if val < 0.0 || val > 20.0 {
 		t.Errorf("actual random percentage of %f is outside expected 0to 20.0", val)
 	}
