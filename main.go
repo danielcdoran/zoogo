@@ -22,37 +22,6 @@ const (
 const InitialHealth = 100.0
 const InitialHealthStatus = Alive
 
-type Animal struct {
-	health float64
-}
-
-func NewAnimal() *Animal {
-	animal := new(Animal)
-	animal.health = 100.0
-	return animal
-}
-func NewAnimalCopy(other *Animal) *Animal {
-	return &Animal{health: other.health}
-}
-
-func NewAnimalSet(initial float64) *Animal {
-	animal := new(Animal)
-	animal.health = initial
-	return animal
-}
-
-// func (val Animal) DecreaseHealth(percentage int) HealthChanger {
-// 	val.health = val.health - val.health*float64(percentage)/float64(100.0)
-// 	if val.health <= val.getDeadLimit() {
-// 		return NewMonkeyDead(val.health)
-// 	}
-// 	return MonkeyAliveSetHealth(val.health)
-// }
-
-// func (val *Animal) getDeadLimit() float64 {
-// 	return 30.0
-// }
-
 // Generate random number between min and max (10 and 25)
 func feedIncreasePercentage() float64 {
 	return rand.Float64()*(maxFeedIncrease-minFeedIncrease) + minFeedIncrease
